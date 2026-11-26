@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ภารกิจพิชิตฟาร์มแสนสนุก</title>
+<style>
+  /* ฟอนต์และสีโทนรุ้งสว่างสดใส แบบเด็ก */
+  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;700&display=swap');
+  body {
+    margin: 0; padding: 0; font-family: 'Prompt', sans-serif;
+    background: linear-gradient(to bottom, #87CEEB 0%, #4CAF50 100%);
+    overflow: hidden;
+    user-select: none;
+  }
+  #gameContainer {
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: url('https://i.imgur.com/NT5OP2R.png') no-repeat center bottom/cover;
+  }
+  /* Common style for text boxes */
+  .text-box {
+    background: rgba(255 255 255 / 0.9);
+    padding: 12px 20px;
+    border-radius: 15px;
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+    color: #444;
+    text-align: center;
+    font-weight: 600;
+    user-select: none;
+  }
+  button {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    background-color: #F7B733;
+    border: none;
+    border-radius: 25px;
+    padding: 15px 35px;
+    font-size: 24px;
+    color: #5d3400;
+    cursor: pointer;
+    box-shadow: 0 7px 12px #CA8E00;
+    transition: background-color 0.3s ease;
+    user-select: none;
+  }
+  button:hover {
+    background-color: #F9D56E;
+  }
+  /* Game Cover Screen */
+  #coverScreen {
+    width: 100%;
+    height: 100%;
+    background:
+      linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+      url('https://i.imgur.com/mPplnw2.png') no-repeat center center/cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    text-shadow: 2px 2px 6px #000;
+  }
+  #coverScreen h1 {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  #coverAnimation {
+    width: 300px; height: 250px;
+    margin-bottom: 30px;
+    position: relative;
+  }
+  /* Simple animation frames for characters waving and animals */
+  .wave-hand {
+    animation: wave 2.5s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(15deg); }
+  }
+  .flower-wave {
+    animation: flowerwave 4s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes flowerwave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+  }
+  /* Hide sections initially */
+  section {
+    display: none;
+  }
+  /* Show active section */
+  section.active {
+    display: block;
+  }
+  /* Intro Screen */
+  #introScreen {
+    width: 100%; height: 100%;
+    background: linear-gradient(to bottom, #A6D785 0%, #558B0B 90%);
+    position: relative;
+    color: #fff;
+    font-size: 1.6rem;
+  }
+  #introCanvas {
+    display: block;
+    margin: 0 auto;
+    background: #c4d6a9;
+    border: 2px solid #fff;
+    border-radius: 15px;
+  }
+  /* Tutorial Screen */
+  #tutorialScreen {
+    background: #e6f2d8;
+    color: #3a5e0b;
+    font-size: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 15px;
+    box-sizing: border-box;
+  }
+  #tutorialText {
+    max-width: 640px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+  }
+  #readyButton {
+    padding: 15px 30px;
+    background-color: #4caf50;
+    color: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1.6rem;
+    border: none;
+    user-select: none;
+  }
+  /* Game Screen */
+  #gameScreen {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, #a8d4a4 10%, #337d32 90%);
+    color: #223311;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 25px;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  #scoreDisplay, #questionNumber {
+    background: rgba(255 255 255 / 0.7);
+    border-radius: 25px;
+    padding: 10px 20px;
+    min-width: 140px;
+    text-align: center;
+  }
+  #soundToggle {
+    cursor: pointer;
+    background: rgba(255 255 255 / 0.7);
+    padding: 10px 15px;
+    border-radius: 50px;
+    user-select: none;
+  }
+  #questionBox {
+    background: #fffacd;
+    margin: 15px auto 10px auto;
+    max-width: 720px;
+    border-radius: 15px;
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #314c00;
+    box-shadow: inset 0 0 10px 0 #c4bc07;
+    user-select: none;
+  }
+  #imageChart {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0 25px 0;
+    position: relative;
+    user-select: none;
+  }
+  .chart-item {
+    margin: 0 12px;
+    text-align: center;
+  }
+  .chart-image {
+    width: 60px; height: 60px;
+    object-fit: contain;
+    margin-bottom: 6px;
+    filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.15));
+  }
+  .chart-count {
+    font-weight: 700;
+    color: #2f522c;
+  }
+  #symbolExplanation {
+    text-align: center;
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    color: #495d36;
+  }
+  #choices {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    max-width: 720px;
+    margin: 0 auto 40px auto;
+  }
+  .choice-btn {
+    background: #FFC94A;
+    border-radius: 15px;
+    padding: 18px 35px;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #5d3400;
+    cursor: pointer;
+    box-shadow: 0 7px 10px #b78900;
+    position: relative;
+    user-select: none;
+    transition: background-color 0.3s ease;
+    min-width: 120px;
+  }
+  .choice-btn.highlight {
+    box-shadow: 0 0 16px 4px #ffc107;
+    background: #ffd54f;
+  }
+  #pointer-cursor {
+    position: absolute;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 4px solid #fba818;
+    box-sizing: border-box;
+    pointer-events: none;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+    display: none;
+    z-index: 100;
+  }
+  #countdown-circle {
+    position: absolute;
+    width: 40px; height: 40px;
+    pointer-events: none;
+    left: 0; top: 0;
+    z-index: 101;
+  }
+  #feedbackMessage {
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2d542f;
+    margin: 10px 0 20px 0;
+    min-height: 40px;
+    user-select: none;
+  }
+  #explanationText {
+    max-width: 720px;
+    margin: 0 auto 30px auto;
+    font-size: 1.3rem;
+    color: #3a5d00;
+    user-select: none;
+  }
+  /* Animal companion */
+  #animalCompanion {
+    position: absolute;
+    right: 20px;
+    bottom: 50px;
+    width: 160px;
+    height: auto;
+    user-select: none;
+  }
+  /* Next Question Button */
+  #nextQuestionButton {
+    display: block;
+    margin: 0 auto 10px auto;
+    padding: 14px 40px;
+    background: #4caf50;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 35px;
+    box-shadow: 0 7px 15px #368022;
+    cursor: pointer;
+    user-select: none;
+  }
+  #nextQuestionButton:disabled {
+    background: #83c172;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  /* Summary Screen */
+  #summaryScreen {
+    width: 100%; height: 100%;
+    background: linear-gradient(to bottom, #f9da6a 20%, #f39035 90%);
+    color: #5d3000;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    user-select: none;
+  }
+  #summaryScreen h2 {
+    font-size: 3rem;
+    margin-bottom: 25px;
+    text-shadow: 1px 1px 4px #bb6d00;
+  }
+  #summaryStats {
+    margin-bottom: 30px;
+  }
+  #summaryStats div {
+    margin: 10px 0;
+  }
+  #summaryLevel {
+    font-size: 2rem;
+    margin-top: 25px;
+    font-weight: 900;
+  }
+  #summaryAnimalsDance {
+    margin: 40px 0 60px 0;
+  }
+  .dance {
+    animation-name: danceAnim;
+    animation-duration: 1.3s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  @keyframes danceAnim {
+    0% { transform: translateY(0);}
+    50% { transform: translateY(-15px);}
+    100% { transform: translateY(0);}
+  }
+  #playAgainBtn, #backToCoverBtn {
+    margin: 10px 15px;
+    background-color: #F68036;
+    color: #fff;
+    border-radius: 35px;
+    padding: 15px 45px;
+    font-size: 1.7rem;
+    font-weight: 700;
+    box-shadow: 0 7px 15px #d5630e;
+    cursor: pointer;
+    user-select: none;
+  }
+  /* Hand Detection video and canvas */
+  #webcamVideo, #outputCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 320px; height: 240px;
+    border: none;
+    transform: scaleX(-1); /* Mirror */
+    display: none;
+  }
+  /* Accessibility */
+  #accessibilityNotice {
+    position: fixed;
+    bottom: 10px; left: 10px;
+    background: rgba(255 255 255 / 0.85);
+    border-radius: 20px;
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    box-shadow: 1px 1px 8px rgba(0,0,0,0.2);
+    max-width: 360px;
+    user-select: none;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<div id="gameContainer">
+
+<!-- Cover Screen -->
+<section id="coverScreen" class="active" aria-label="หน้าปกเกม">
+  <h1>ภารกิจพิชิตฟาร์มแสนสนุก</h1>
+  <div id="coverAnimation" aria-hidden="true">
+    <!-- ตัวละครนักสำรวจ 3 คน ตัวอย่างง่าย (SVG or Canvas ภาพประกอบจำลอง) -->
+    <svg width="280" height="220" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- ตัวละครซ้าย -->
+      <g transform="translate(10, 40)">
+        <circle cx="40" cy="40" r="35" fill="#FFDBAC" />
+        <circle class="wave-hand" cx="80" cy="20" r="12" fill="#FFDBAC" />
+        <rect x="10" y="75" width="60" height="90" rx="12" ry="12" fill="#4D90FE" />
+        <circle cx="40" cy="40" r="7" fill="#000" />
+      </g>
+      <!-- ตัวละครกลาง -->
+      <g transform="translate(110, 35)">
+        <circle cx="40" cy="40" r="35" fill="#FFC7B7" />
+        <circle class="wave-hand" cx="80" cy="18" r="12" fill="#FFC7B7" />
+        <rect x="10" y="75" width="60" height="90" rx="12" ry="12" fill="#3D65E4" />
+        <circle cx="40" cy="40" r="7" fill="#020202" />
+      </g>
+      <!-- ตัวละครขวา -->
+      <g transform="translate(210, 50)">
+        <circle cx="40" cy="40" r="35" fill="#FFCE9D" />
+        <rect x="10" y="75" width="60" height="90" rx="12" ry="12" fill="#3F99D8" />
+        <circle cx="40" cy="40" r="7" fill="#000" />
+      </g>
+      <!-- สัตว์ วัว -->
+      <ellipse cx="70" cy="190" rx="30" ry="18" fill="#B0866A" />
+      <circle cx="55" cy="172" r="18" fill="#B0866A" />
+      <circle cx="80" cy="172" r="18" fill="#B0866A" />
+      <circle cx="55" cy="172" r="5" fill="#000" />
+      <circle cx="80" cy="172" r="5" fill="#000" />
+    </svg>
+  </div>
+  <button id="startGameBtn" aria-label="เริ่มเกม">เริ่มเกม</button>
+</section>
+
+<!-- Intro Screen -->
+<section id="introScreen" aria-label="ฉากเปิดเกม">
+  <canvas id="introCanvas" width="640" height="360" role="img" aria-label="แอนิเมชันเปิดเกม"></canvas>
+</section>
+
+<!-- Tutorial Screen -->
+<section id="tutorialScreen" aria-label="หน้าสอนวิธีเล่น">
+  <div id="tutorialText">
+    <p>ยินดีต้อนรับนักสำรวจตัวน้อย! มาช่วยสัตว์ในฟาร์มตอบคำถามคณิตศาสตร์กันเถอะ</p>
+    <ul>
+      <li>ยืนให้กล้องมองเห็นมือของคุณ</li>
+      <li>ยกมือขึ้นเพื่อควบคุมตัวชี้บนหน้าจอ</li>
+      <li>เลื่อนนิ้วชี้ไปยังคำตอบที่ต้องการ</li>
+      <li>ชี้ค้างไว้ 1.5 วินาที เพื่อยืนยันคำตอบ</li>
+      <li>ตอบคำถามให้ถูกต้องเพื่อสะสมคะแนน!</li>
+    </ul>
+  </div>
+  <button id="readyButton" aria-label="พร้อมแล้ว ลุยเลย!">พร้อมแล้ว ลุยเลย!</button>
+</section>
+
+<!-- Game Screen -->
+<section id="gameScreen" aria-label="หน้าจอเกม">
+  <div id="hud" aria-live="polite" aria-atomic="true">
+    <div id="scoreDisplay">คะแนน: 0</div>
+    <div id="questionNumber">ข้อ 1 / 10</div>
+    <button id="soundToggle" aria-pressed="true" aria-label="เปิด-ปิดเสียง">🔊</button>
+  </div>
+  <div id="questionBox" role="region" aria-live="polite" aria-atomic="true">กำลังโหลดคำถาม...</div>
+
+  <div id="imageChart" aria-hidden="true"></div>
+  <div id="symbolExplanation"></div>
+
+  <div id="choices" role="list">
+    <!-- choice buttons inserted dynamically -->
+  </div>
+
+  <div id="feedbackMessage" role="alert" aria-live="assertive"></div>
+  <div id="explanationText" aria-live="polite"></div>
+
+  <button id="nextQuestionButton" disabled>ข้อถัดไป</button>
+
+  <img id="animalCompanion" src="https://i.imgur.com/LrnreR8.png" alt="สัตว์น่ารักให้กำลังใจ" />
+</section>
+
+<!-- Summary Screen -->
+<section id="summaryScreen" aria-label="หน้าสรุปผลคะแนน">
+  <h2>เย้! ภารกิจพิชิตฟาร์มสำเร็จแล้ว!</h2>
+  <div id="summaryStats" aria-live="polite"></div>
+  <div id="summaryLevel"></div>
+  <div id="summaryAnimalsDance" aria-hidden="true">
+    <!-- แอนิเมชันสัตว์เต้น -->
+  </div>
+  <button id="playAgainBtn" aria-label="เล่นอีกครั้ง">เล่นอีกครั้ง</button>
+  <button id="backToCoverBtn" aria-label="กลับหน้าหลัก">กลับหน้าหลัก</button>
+</section>
+
+<!-- Pointer cursor for hand tracking -->
+<div id="pointer-cursor" aria-hidden="true"></div>
+<canvas id="countdown-circle" width="40" height="40"></canvas>
+
+<!-- WebCam & Output for Hand Tracking (Hidden) -->
+<video id="webcamVideo" autoplay muted playsinline></video>
+<canvas id="outputCanvas"></canvas>
+
+<!-- Accessibility Notice -->
+<div id="accessibilityNotice" role="note" aria-live="polite" aria-atomic="true" style="display:none;">
+  ระบบตรวจจับมือต้องการเปิดกล้อง กรุณาอนุญาตกล้อง หากกล้องไม่พร้อมใช้งาน สามารถเลือกคำตอบด้วยเมาส์แทนได้
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.4/camera_utils.js"></script>
+
+<script>
+/* --- ตัวแปรและข้อมูลคำถาม --- */
+const questions = [
+  {
+    question: "สัตว์ชนิดใดมีจำนวนมากที่สุด?",
+    chartData: [
+      {name:"วัว", emoji:"🐄", count:3, unit:"ตัว"},
+      {name:"ไก่", emoji:"🐔", count:5, unit:"ตัว"},
+      {name:"แกะ", emoji:"🐑", count:2, unit:"ตัว"}
+    ],
+    unitInfo: "1 รูป = 1 ตัว",
+    choices: ["วัว", "ไก่", "แกะ"],
+    answer: "ไก่",
+    explanation: "ไก่มีจำนวน 5 ตัว มากที่สุดในแผนภูมิรูปภาพ"
+  },
+  {
+    question: "เก็บส้มได้ทั้งหมดกี่ผล?",
+    chartData: [
+      {name:"มะม่วง", emoji:"🥭", count:4, unit:"ผล"},
+      {name:"กล้วย", emoji:"🍌", count:3, unit:"ผล"},
+      {name:"ส้ม", emoji:"🍊", count:6, unit:"ผล"}
+    ],
+    unitInfo: "1 รูป = 1 ผล",
+    choices: ["4 ผล", "6 ผล", "3 ผล"],
+    answer: "6 ผล",
+    explanation: "ส้มมี 6 ผล ตามแผนภูมิรูปภาพ"
+  },
+  {
+    question: "วันอังคารเก็บไข่ได้กี่ฟอง?",
+    chartData: [
+      {name:"วันจันทร์", emoji:"🥚", count:3, unit:"รูป"},
+      {name:"วันอังคาร", emoji:"🥚", count:5, unit:"รูป"},
+      {name:"วันพุธ", emoji:"🥚", count:4, unit:"รูป"}
+    ],
+    unitInfo: "1 รูป = 2 ฟอง",
+    choices: ["6 ฟอง", "8 ฟอง", "10 ฟอง"],
+    answer: "10 ฟอง",
+    explanation: "วันอังคารมี 5 รูป รูปละ 2 ฟอง รวมเป็น 10 ฟอง"
+  },
+  {
+    question: "ผักชนิดใดมีจำนวนน้อยที่สุด?",
+    chartData: [
+      {name:"แครอท", emoji:"🥕", count:6, unit:"ผล"},
+      {name:"มะเขือเทศ", emoji:"🍅", count:4, unit:"ผล"},
+      {name:"ฟักทอง", emoji:"🎃", count:3, unit:"ผล"}
+    ],
+    unitInfo: "1 รูป = 1 ผล",
+    choices: ["แครอท", "มะเขือเทศ", "ฟักทอง"],
+    answer: "ฟักทอง",
+    explanation: "ฟักทองมีจำนวน 3 ผล น้อยที่สุดในแผนภูมิ"
+  },
+  {
+    question: "วัวมีจำนวนมากกว่าแพะกี่ตัว?",
+    chartData: [
+      {name:"วัว", emoji:"🐄", count:5, unit:"รูป"},
+      {name:"แพะ", emoji:"🐐", count:3, unit:"รูป"}
+    ],
+    unitInfo: "1 รูป = 2 ตัว",
+    choices: ["2 ตัว", "4 ตัว", "6 ตัว"],
+    answer: "4 ตัว",
+    explanation: "วัว 5 รูป = 10 ตัว แพะ 3 รูป = 6 ตัว จำนวนต่างกัน 4 ตัว"
+  },
+  {
+    question: "ผลไม้ชนิดใดมีจำนวนมากเป็นอันดับสอง?",
+    chartData: [
+      {name:"สับปะรด", emoji:"🍍", count:4, unit:"ผล"},
+      {name:"แตงโม", emoji:"🍉", count:7, unit:"ผล"},
+      {name:"มะละกอ", emoji:"🍈", count:5, unit:"ผล"}
+    ],
+    unitInfo: "1 รูป = 1 ผล",
+    choices: ["สับปะรด", "แตงโม", "มะละกอ"],
+    answer: "มะละกอ",
+    explanation: "แตงโมมากสุด 7 ผล, มะละกอที่สอง 5 ผล, สับปะรด 4 ผล"
+  },
+  {
+    question: "ไข่ไก่มีจำนวนกี่หน่วย?",
+    chartData: [
+      {name:"ไข่ไก่", emoji:"🥚", count:4, unit:"หน่วย"},
+      {name:"นม", emoji:"🥛", count:3, unit:"หน่วย"},
+      {name:"น้ำผึ้ง", emoji:"🍯", count:2, unit:"หน่วย"}
+    ],
+    unitInfo: "1 รูป = 5 หน่วย",
+    choices: ["10 หน่วย", "15 หน่วย", "20 หน่วย"],
+    answer: "20 หน่วย",
+    explanation: "ไข่ไก่ 4 รูป รูปละ 5 หน่วย รวม 20 หน่วย"
+  },
+  {
+    question: "สัตว์ทั้งสามชนิดมีจำนวนรวมกันกี่ตัว?",
+    chartData: [
+      {name:"กระต่าย", emoji:"🐇", count:6, unit:"ตัว"},
+      {name:"เป็ด", emoji:"🦆", count:4, unit:"ตัว"},
+      {name:"ไก่", emoji:"🐔", count:5, unit:"ตัว"}
+    ],
+    unitInfo: "1 รูป = 1 ตัว",
+    choices: ["13 ตัว", "14 ตัว", "15 ตัว"],
+    answer: "15 ตัว",
+    explanation: "6 + 4 + 5 = 15 ตัว"
+  },
+  {
+    question: "มะม่วงมีจำนวนมากกว่าส้มกี่ผล?",
+    chartData: [
+      {name:"มะม่วง", emoji:"🥭", count:8, unit:"ผล"},
+      {name:"กล้วย", emoji:"🍌", count:5, unit:"ผล"},
+      {name:"ส้ม", emoji:"🍊", count:3, unit:"ผล"}
+    ],
+    unitInfo: "1 รูป = 2 ผล",
+    choices: ["5 ผล", "10 ผล", "16 ผล"],
+    answer: "10 ผล",
+    explanation: "มะม่วง 8 รูป = 16 ผล, ส้ม 3 รูป = 6 ผล, ต่างกัน 10 ผล"
+  },
+  {
+    question: "สัตว์ทั้งหมดในฟาร์มมีจำนวนกี่ตัว?",
+    chartData: [
+      {name:"วัว", emoji:"🐄", count:5, unit:"รูป"},
+      {name:"แกะ", emoji:"🐑", count:4, unit:"รูป"},
+      {name:"ม้า", emoji:"🐎", count:3, unit:"รูป"}
+    ],
+    unitInfo: "1 รูป = 2 ตัว",
+    choices: ["20 ตัว", "22 ตัว", "24 ตัว"],
+    answer: "24 ตัว",
+    explanation: "รวม 5+4+3 = 12 รูป x 2 = 24 ตัว"
+  }
+];
+
+const totalQuestions = questions.length;
+
+/* --- ตัวแปรสถานะเกม --- */
+let currentQuestionIndex = 0;
+let score = 0;
+let unlocked = false; // ปลดล็อกการตอบ
+let answering = false; // สถานะกำลังตอบ
+let handTrackingEnabled = false;
+let countdownTimer = null;
+
+/* --- อ้างอิง DOM --- */
+const coverScreen = document.getElementById('coverScreen');
+const introScreen = document.getElementById('introScreen');
+const tutorialScreen = document.getElementById('tutorialScreen');
+const gameScreen = document.getElementById('gameScreen');
+const summaryScreen = document.getElementById('summaryScreen');
+
+const startGameBtn = document.getElementById('startGameBtn');
+const readyButton = document.getElementById('readyButton');
+const questionBox = document.getElementById('questionBox');
+const imageChart = document.getElementById('imageChart');
+const symbolExplanation = document.getElementById('symbolExplanation');
+const choicesContainer = document.getElementById('choices');
+const feedbackMessage = document.getElementById('feedbackMessage');
+const explanationText = document.getElementById('explanationText');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const questionNumber = document.getElementById('questionNumber');
+const nextQuestionButton = document.getElementById('nextQuestionButton');
+const summaryStats = document.getElementById('summaryStats');
+const summaryLevel = document.getElementById('summaryLevel');
+const summaryAnimalsDance = document.getElementById('summaryAnimalsDance');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const backToCoverBtn = document.getElementById('backToCoverBtn');
+const soundToggle = document.getElementById('soundToggle');
+const animalCompanion = document.getElementById('animalCompanion');
+
+const pointerCursor = document.getElementById('pointer-cursor');
+const countdownCircle = document.getElementById('countdown-circle');
+
+const accessibilityNotice = document.getElementById('accessibilityNotice');
+
+const webcamVideo = document.getElementById('webcamVideo');
+const outputCanvas = document.getElementById('outputCanvas');
+const outputCtx = outputCanvas.getContext('2d');
+
+/* --- เสียงประกอบ (ตัวอย่างใช้เสียงฟรี) --- */
+let soundEnabled = true;
+const sounds = {
+  correct: new Audio('https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg'),
+  wrong: new Audio('https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg'),
+  click: new Audio('https://actions.google.com/sounds/v1/cartoon/button_press.ogg'),
+  celebration: new Audio('https://actions.google.com/sounds/v1/cartoon/congratulations.ogg'),
+  backgroundMusic: new Audio('https://cdn.pixabay.com/download/audio/2021/10/15/audio_5a7c06cdec.mp3?filename=ukulele-and-birds-forest-10892.mp3')
+};
+sounds.backgroundMusic.loop = true;
+
+/* --- ฟังก์ชันเปิด/ปิดเสียงประกอบ --- */
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = soundEnabled ? '🔊' : '🔈';
+  if(soundEnabled) {
+    sounds.backgroundMusic.play();
+  } else {
+    sounds.backgroundMusic.pause();
+  }
+});
+
+/* --- แสดงหน้าหนึ่ง --- */
+function showScreen(screen) {
+  [coverScreen, introScreen, tutorialScreen, gameScreen, summaryScreen].forEach(s => s.classList.remove('active'));
+  screen.classList.add('active');
+}
+
+/* --- แสดงคำถาม --- */
+function showQuestion(index) {
+  const q = questions[index];
+  questionNumber.textContent = `ข้อ ${index+1} / ${totalQuestions}`;
+  scoreDisplay.textContent = `คะแนน: ${score}`;
+  questionBox.textContent = q.question;
+
+  // สร้างแผนภูมิรูปภาพ
+  imageChart.innerHTML = '';
+  q.chartData.forEach(item => {
+    let count = item.count;
+    for(let i = 0; i < count; i++) {
+      let span = document.createElement('span');
+      span.textContent = item.emoji;
+      span.style.fontSize = '3rem';
+      span.style.margin = '3px';
+      imageChart.appendChild(span);
+    }
+    let label = document.createElement('div');
+    label.textContent = `${item.name} (${item.unit})`;
+    label.style.fontWeight = '700';
+    label.style.fontSize = '1rem';
+    label.style.color = '#2e5b2e';
+    label.style.marginTop = '6px';
+    label.style.textAlign = 'center';
+    imageChart.appendChild(label);
+  });
+
+  symbolExplanation.textContent = "สัญลักษณ์: " + q.unitInfo;
+
+  // ตัวเลือกคำตอบ
+  choicesContainer.innerHTML = '';
+  q.choices.forEach((choice, i) => {
+    let btn = document.createElement('button');
+    btn.classList.add('choice-btn');
+    btn.textContent = `${["ก.","ข.","ค."][i]} ${choice}`;
+    btn.setAttribute('data-choice', choice);
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('tabindex', '0');
+    choicesContainer.appendChild(btn);
+  });
+
+  feedbackMessage.textContent = '';
+  explanationText.textContent = '';
+  nextQuestionButton.disabled = true;
+  unlocked = true;
+  answering = false;
+}
+
+/* --- จัดการตอบคำถาม --- */
+function answerQuestion(choice) {
+  if (!unlocked || answering) return;
+  answering = true;
+  unlocked = false;
+
+  // หยุดนับถอยหลัง
+  clearCountdown();
+
+  const q = questions[currentQuestionIndex];
+  let isCorrect = (choice === q.answer);
+
+  const choiceButtons = document.querySelectorAll('.choice-btn');
+  choiceButtons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.getAttribute('data-choice') === q.answer) {
+      btn.style.backgroundColor = '#8BC34A';
+      btn.style.boxShadow = '0 7px 10px #569730';
+    } else {
+      btn.style.opacity = '0.6';
+    }
+  });
+
+  if (isCorrect) {
+    score += 10;
+    feedbackMessage.textContent = "เก่งมาก! ถูกต้องแล้ว";
+    if(soundEnabled) {
+      sounds.correct.play();
+      sounds.backgroundMusic.pause();
+    }
+    showEffectCorrect();
+  } else {
+    feedbackMessage.textContent = "ไม่เป็นไรนะ ลองอีกครั้ง!";
+    if(soundEnabled) sounds.wrong.play();
+    showEffectWrong();
+  }
+
+  explanationText.textContent = q.explanation;
+  scoreDisplay.textContent = `คะแนน: ${score}`;
+  nextQuestionButton.disabled = false;
+  updateAnimalReaction(isCorrect);
+}
+
+/* --- เอฟเฟกต์เมื่อคำตอบถูก --- */
+function showEffectCorrect() {
+  // เอฟเฟกต์ดาวระยิบระยับหรือพลุ (ตัวอย่างง่ายๆ)
+  feedbackMessage.style.color = '#2e7d32';
+}
+
+/* --- เอฟเฟกต์เมื่อคำตอบผิด --- */
+function showEffectWrong() {
+  feedbackMessage.style.color = '#c62828';
+}
+
+/* --- สัตว์และตัวละครแสดงท่าทาง --- */
+function updateAnimalReaction(correct) {
+  // เปลี่ยนภาพสัตว์หรือแอนิเมชันง่ายๆ
+  if(correct) {
+    animalCompanion.style.filter = "brightness(1.1)";
+  } else {
+    animalCompanion.style.filter = "brightness(0.7) grayscale(0.7)";
+  }
+}
+
+/* --- ไปข้อถัดไป --- */
+nextQuestionButton.addEventListener('click', () => {
+  if(currentQuestionIndex < totalQuestions - 1) {
+    currentQuestionIndex++;
+    showQuestion(currentQuestionIndex);
+    feedbackMessage.textContent = '';
+    explanationText.textContent = '';
+  } else {
+    showSummary();
+  }
+});
+
+/* --- สรุปผล --- */
+function showSummary() {
+  showScreen(summaryScreen);
+  summaryStats.innerHTML = `
+    <div>คะแนนรวม: ${score} / 100 คะแนน</div>
+    <div>จำนวนข้อที่ตอบถูก: ${score / 10}</div>
+    <div>จำนวนข้อที่ตอบผิด: ${totalQuestions - (score / 10)}</div>
+  `;
+  let level = '';
+  if(score >= 90) level = 'นักคณิตศาสตร์ตัวน้อยยอดเยี่ยม';
+  else if(score >= 70) level = 'นักสำรวจฟาร์มคนเก่ง';
+  else if(score >= 50) level = 'นักเรียนรู้ผู้กล้าหาญ';
+  else level = 'นักผจญภัยตัวน้อย';
+  summaryLevel.textContent = level;
+
+  summaryAnimalsDance.innerHTML = `
+    <img src="https://i.imgur.com/LrnreR8.png" alt="วัว" class="dance" width="70" />
+    <img src="https://i.imgur.com/zmAdGXw.png" alt="แกะ" class="dance" width="70" />
+    <img src="https://i.imgur.com/Fy1v2p1.png" alt="ไก่" class="dance" width="70" />
+    <img src="https://i.imgur.com/uIVKTAq.png" alt="ม้า" class="dance" width="70" />
+  `;
+
+  if(soundEnabled) sounds.celebration.play();
+}
+
+/* --- ปุ่มเล่นใหม่และกลับหน้าหลัก --- */
+playAgainBtn.addEventListener('click', () => {
+  resetGame();
+  showScreen(gameScreen);
+  showQuestion(0);
+});
+backToCoverBtn.addEventListener('click', () => {
+  resetGame();
+  showScreen(coverScreen);
+});
+
+/* --- เริ่มเกมจากหน้าปก --- */
+startGameBtn.addEventListener('click', () => {
+  if(soundEnabled) sounds.backgroundMusic.play();
+  showScreen(introScreen);
+  runIntroAnimation();
+});
+
+/* --- เริ่มเล่นเกมหลังสอนวิธีเล่น --- */
+readyButton.addEventListener('click', async () => {  
+  try {
+    await initHandTracking();
+    showScreen(gameScreen);
+    showQuestion(0);
+  }
+  catch(e) {
+    alert("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตกล้องและอุปกรณ์ที่รองรับ");
+    // สามารถเล่นด้วยเมาส์แทนได้
+    showScreen(gameScreen);
+    showQuestion(0);
+  }
+});
+
+/* --- รีเซ็ตสถานะเกม --- */
+function resetGame() {
+  currentQuestionIndex = 0;
+  score = 0;
+  unlocked = false;
+  answering = false;
+  feedbackMessage.textContent = '';
+  explanationText.textContent = '';
+  nextQuestionButton.disabled = true;
+  if(soundEnabled) sounds.backgroundMusic.play();
+}
+
+/* --- Intro Animation ส่วนง่ายๆ --- */
+function runIntroAnimation() {
+  showScreen(introScreen);
+  const canvas = document.getElementById('introCanvas');
+  const ctx = canvas.getContext('2d');
+  let frame = 0;
+  const totalFrames = 300;
+  const farmColor = '#D32F2F';
+  const skyGradient = ctx.createLinearGradient(0,0,0,canvas.height);
+  skyGradient.addColorStop(0, '#56ccf2');
+  skyGradient.addColorStop(1, '#2f80ed');
+
+  function drawFrame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Sky
+    ctx.fillStyle = skyGradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Sun
+    ctx.beginPath();
+    ctx.arc(canvas.width - 80, 80, 40, 0, Math.PI*2);
+    ctx.fillStyle = 'yellow';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'yellow';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Farm door
+    ctx.fillStyle = farmColor;
+    ctx.fillRect(100, canvas.height-150, 130, 110);
+    ctx.fillStyle = '#B71C1C';
+    ctx.fillRect(120, canvas.height-150, 90, 110);
+
+    // Simple animal placeholders
+    ctx.fillStyle = '#8D6E63';
+    ctx.beginPath();
+    ctx.arc(80, canvas.height-70, 20, 0, Math.PI*2); // cow circle
+    ctx.fill();
+    ctx.fillStyle = '#6D4C41';
+    ctx.beginPath();
+    ctx.arc(canvas.width - 160, canvas.height-70, 20, 0, Math.PI*2); // horse circle
+    ctx.fill();
+
+    // Kids running in
+    const kidX = Math.min(frame*4, canvas.width / 2);
+    ctx.fillStyle = '#ffcc80';
+    ctx.beginPath();
+    ctx.arc(kidX, canvas.height-120, 25, 0, Math.PI*2); // kid head
+    ctx.fill();
+    ctx.fillStyle = '#1976D2';
+    ctx.fillRect(kidX - 20, canvas.height-95, 40, 70); // body
+
+    frame++;
+    if(frame < totalFrames) window.requestAnimationFrame(drawFrame);
+    else showScreen(tutorialScreen);
+  }
+  drawFrame();
+}
+
+/* --- Hand Tracking Setup --- */
+let hands = null;
+let camera = null;
+const pointer = pointerCursor;
+const countdownCtx = countdownCircle.getContext('2d');
+
+async function initHandTracking() {
+  accessibilityNotice.style.display = 'block';
+
+  hands = new Hands({
+    locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/${file}`;
+    }
+  });
+  hands.setOptions({
+    maxNumHands: 1,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6
+  });
+  hands.onResults(onHandResults);
+
+  camera = new Camera(webcamVideo, {
+    onFrame: async () => {
+      await hands.send({image: webcamVideo});
+    },
+    width: 640,
+    height: 480
+  });
+  await camera.start();
+
+  webcamVideo.style.display = 'none';
+  outputCanvas.style.display = 'none';
+
+  accessibilityNotice.style.display = 'none';
+  handTrackingEnabled = true;
+}
+
+/* --- ตัวชี้นิ้วชี้และนับถอยหลัง --- */
+let hoverTarget = null;
+let hoverStart = 0;
+const hoverDuration = 1500; // ms
+let countdownRunning = false;
+
+function onHandResults(results) {
+  if(!handTrackingEnabled) return;
+
+  // แสดงตัวชี้นิ้วชี้บนจอ
+  if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+    const landmarks = results.multiHandLandmarks[0];
+    // นิ้วชี้ = landmarks[8]
+    const indexFingerTip = landmarks[8];
+    // แปลงตำแหน่งเป็นพิกัดหน้าจอ
+    const video = webcamVideo;
+    const x = (1 - indexFingerTip.x) * window.innerWidth; // mirror horizontal
+    const y = indexFingerTip.y * window.innerHeight;
+
+    pointer.style.left = (x - pointer.offsetWidth/2) + 'px';
+    pointer.style.top = (y - pointer.offsetHeight/2) + 'px';
+    pointer.style.display = 'block';
+
+    // ตรวจสอบตำแหน่งชี้ไปที่ตัวเลือกคำตอบ
+    const elements = document.elementsFromPoint(x, y);
+    let choiceBtn = null;
+    for(let el of elements) {
+      if(el.classList && el.classList.contains('choice-btn') && !el.disabled ) {
+        choiceBtn = el;
+        break;
+      }
+    }
+    if(choiceBtn) {
+      hoverTarget = choiceBtn;
+      hoverStart = hoverStart || performance.now();
+      choiceBtn.classList.add('highlight');
+
+      // วาดวงกลม countdown
+      if(!countdownRunning) {
+        countdownRunning = true;
+        drawCountdownCircle();
+      }
+
+      // ถ้านิ้วชี้ค้างครบ 1.5 วิ ตอบคำถาม
+      if(performance.now() - hoverStart > hoverDuration) {
+        if(unlocked) {
+          answerQuestion(choiceBtn.getAttribute('data-choice'));
+          clearCountdown();
+          hoverStart = 0;
+          hoverTarget = null;
+          pointer.style.backgroundColor = 'transparent';
+        }
+      }
+    } else {
+      clearCountdown();
+      hoverStart = 0;
+      if(hoverTarget) hoverTarget.classList.remove('highlight');
+      hoverTarget = null;
+      pointer.style.backgroundColor = 'transparent';
+    }
+  } else {
+    pointer.style.display = 'none';
+    clearCountdown();
+    hoverStart = 0;
+    if(hoverTarget) hoverTarget.classList.remove('highlight');
+    hoverTarget = null;
+  }
+}
+
+/* --- นับถอยหลังวงกลมรอบตัวชี้ --- */
+function drawCountdownCircle() {
+  if(!hoverTarget || !hoverStart) {
+    countdownCtx.clearRect(0,0,40,40);
+    countdownCircle.style.display = 'none';
+    countdownRunning = false;
+    return;
+  }
+  countdownCircle.style.left = pointer.style.left;
+  countdownCircle.style.top = pointer.style.top;
+  countdownCircle.style.display = 'block';
+
+  const elapsed = performance.now() - hoverStart;
+  const progress = Math.min(elapsed / hoverDuration, 1);
+
+  countdownCtx.clearRect(0,0,40,40);
+  countdownCtx.beginPath();
+  countdownCtx.lineWidth = 5;
+  countdownCtx.strokeStyle = '#fba818';
+  countdownCtx.arc(20,20,16,-0.5 * Math.PI, (2*progress - 0.5)*Math.PI);
+  countdownCtx.stroke();
+
+  if(elapsed < hoverDuration) {
+    requestAnimationFrame(drawCountdownCircle);
+  }
+}
+
+/* --- เคลียร์นับถอยหลัง --- */
+function clearCountdown() {
+  countdownCtx.clearRect(0,0,40,40);
+  countdownCircle.style.display = 'none';
+  countdownRunning = false;
+  if(hoverTarget) hoverTarget.classList.remove('highlight');
+}
+
+/* --- เมาส์และสัมผัสสำรอง --- */
+choicesContainer.addEventListener('click', (e) => {
+  const btn = e.target.closest('.choice-btn');
+  if(btn && unlocked) {
+    answerQuestion(btn.getAttribute('data-choice'));
+  }
+});
+
+/* --- เริ่มต้น --- */
+showScreen(coverScreen);
+</script>
+
+</div>
+
+</body>
+</html>
